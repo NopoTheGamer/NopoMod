@@ -22,7 +22,7 @@ object ItemPartyCommand : FeatureModule(
     override fun onChat(message: Component, actionBar: Boolean) {
         if (!config.enabled) return
         sendItemMessage(message, "Party >", "pc")
-        sendItemMessage(message, "Co-op >", "cc")
+        sendItemMessage(message, "Co-op >", "coopchat")
     }
 
     private fun sendItemMessage(message: Component, prefix: String, command: String) {

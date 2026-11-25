@@ -52,7 +52,7 @@ object AutoJoinParty : FeatureModule("autoJoinParty", NopoMod.config.autoJoinPar
         if (Minecraft.getInstance().player == null) return
         val pos = SkyHanniUtils.getTargetedBlock() ?: return
         while (sendLocation.consumeClick()) {
-            Utils.sendCommandToServer("cc x: ${pos.x}, y: ${pos.y}, z: ${pos.z}")
+            Utils.sendCommandToServer("coopchat x: ${pos.x}, y: ${pos.y}, z: ${pos.z}")
         }
     }
 }
