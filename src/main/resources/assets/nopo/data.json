@@ -383,6 +383,11 @@
       "emojis": [
         "dog2"
       ]
+    },
+    {
+      "name": "TheBusinessPanda",
+      "uuid": "9d624e30-244a-4b6c-b39e-dd6d62c9041c",
+      "leftParrot": "GREEN"
     }
   ]
 }
