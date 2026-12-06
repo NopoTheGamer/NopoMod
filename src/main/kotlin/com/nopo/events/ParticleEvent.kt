@@ -24,6 +24,5 @@ data class ParticleEventData(
     val options: ParticleOptions,
     val location: Vec3,
     val locationDist: Vec3,
-    val count: Int,
-    val speed: Float
+    val count: Int
 )

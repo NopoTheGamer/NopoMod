@@ -96,8 +96,7 @@ public class PlayerOnShoulderLayer extends RenderLayer<AvatarRenderState, Player
 				dollModel.renderType(identifier),
 				i,
 				OverlayTexture.NO_OVERLAY,
-				playerRenderState.outlineColor,
-				null
+				playerRenderState.outlineColor
 		);
 		poseStack.popPose();
 	}

@@ -56,7 +56,7 @@ object WardrobeKeybinds : BaseModule("wardrobeKeybinds"), TickEvent, CommandRegi
             foundValidKeybindSet = true
             for ((index, key) in bind.getKeys().withIndex()) {
                 val key = key ?: continue
-                if (!InputConstants.isKeyDown(Minecraft.getInstance().window, key)) {
+                if (!InputConstants.isKeyDown(key)) {
                     continue
                 }
                 val slotId = index + FIRST_SLOT
@@ -74,7 +74,7 @@ object WardrobeKeybinds : BaseModule("wardrobeKeybinds"), TickEvent, CommandRegi
             }
 
             if (bind.keyPrevPage != null) {
-                if (InputConstants.isKeyDown(Minecraft.getInstance().window, bind.keyPrevPage)) {
+                if (InputConstants.isKeyDown(bind.keyPrevPage)) {
                     val prevPage = 45
                     if (slots[prevPage].item.item == Items.ARROW) {
                         changeSlot(prevPage)
@@ -83,7 +83,7 @@ object WardrobeKeybinds : BaseModule("wardrobeKeybinds"), TickEvent, CommandRegi
                 }
             }
             if (bind.keyNextPage != null) {
-                if (InputConstants.isKeyDown(Minecraft.getInstance().window, bind.keyNextPage)) {
+                if (InputConstants.isKeyDown(bind.keyNextPage)) {
                     val nextPage = 53
                     if (slots[nextPage].item.item == Items.ARROW) {
                         changeSlot(nextPage)
@@ -108,7 +108,7 @@ object WardrobeKeybinds : BaseModule("wardrobeKeybinds"), TickEvent, CommandRegi
             foundValidKeybindSet = true
             for ((index, key) in bind.getLoadoutKeys().withIndex()) {
                 val key = key ?: continue
-                if (!InputConstants.isKeyDown(Minecraft.getInstance().window, key)) {
+                if (!InputConstants.isKeyDown(key)) {
                     continue
                 }
                 val slotId = (index / 3 * 9) + (index % 3) + 14
@@ -120,7 +120,7 @@ object WardrobeKeybinds : BaseModule("wardrobeKeybinds"), TickEvent, CommandRegi
             }
 
             if (bind.keyPrevPage != null) {
-                if (InputConstants.isKeyDown(Minecraft.getInstance().window, bind.keyPrevPage)) {
+                if (InputConstants.isKeyDown(bind.keyPrevPage)) {
                     val prevPage = 17
                     if (slots[prevPage].item.item == Items.ARROW) {
                         changeSlot(prevPage)
@@ -129,7 +129,7 @@ object WardrobeKeybinds : BaseModule("wardrobeKeybinds"), TickEvent, CommandRegi
                 }
             }
             if (bind.keyNextPage != null) {
-                if (InputConstants.isKeyDown(Minecraft.getInstance().window, bind.keyNextPage)) {
+                if (InputConstants.isKeyDown(bind.keyNextPage)) {
                     val nextPage = 44
                     if (slots[nextPage].item.item == Items.ARROW) {
                         changeSlot(nextPage)

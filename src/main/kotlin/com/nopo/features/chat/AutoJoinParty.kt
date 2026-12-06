@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
-import org.lwjgl.glfw.GLFW
 
 object AutoJoinParty : FeatureModule("autoJoinParty", NopoMod.config.autoJoinPartyConfig, null, { !Utils.isDevAllowed() && !Utils.isCal() }),
     ChatEvent, TickEvent {
@@ -20,7 +19,7 @@ object AutoJoinParty : FeatureModule("autoJoinParty", NopoMod.config.autoJoinPar
         KeyMapping(
             "key.nopo.send_location",
             InputConstants.Type.MOUSE,
-            GLFW.GLFW_MOUSE_BUTTON_MIDDLE,
+            InputConstants.MOUSE_BUTTON_MIDDLE,
             KeyMapping.Category.MISC
         )
     )

@@ -70,8 +70,7 @@ public class ParrotOnBabyShoulderLayer extends RenderLayer<AvatarRenderState, Pl
 			this.model.renderType(ParrotRenderer.getVariantTexture(variant)),
 			i,
 			OverlayTexture.NO_OVERLAY,
-			playerRenderState.outlineColor,
-			null
+			playerRenderState.outlineColor
 		);
 		poseStack.popPose();
 	}

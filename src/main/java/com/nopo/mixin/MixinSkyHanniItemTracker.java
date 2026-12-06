@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.nopo.NopoMod;
 import com.nopo.utils.SkyHanniUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -28,7 +29,9 @@ public abstract class MixinSkyHanniItemTracker {
         if (getItemTrackerConfig().getWarnings().getTitle() && price >= getItemTrackerConfig().getWarnings().getMinimumTitle()) {
             ItemStack stack = SkyHanniUtils.INSTANCE.getRepoStack(internalName);
             if (stack == null) return;
-            Minecraft.getInstance().gameRenderer.displayItemActivation(stack);
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null) return;
+            player.displayItemActivation(stack);
         }
     }
 }

@@ -61,8 +61,7 @@ public class BabyCapeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 						RenderTypes.entitySolid(playerSkin.cape().texturePath()),
 						i,
 						OverlayTexture.NO_OVERLAY,
-						avatarRenderState.outlineColor,
-						null
+						avatarRenderState.outlineColor
 					);
 					poseStack.popPose();
 				}

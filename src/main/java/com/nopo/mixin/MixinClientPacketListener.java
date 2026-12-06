@@ -24,11 +24,10 @@ public class MixinClientPacketListener {
     )
     public void postParticleEvent(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         ParticleEventData data = new ParticleEventData(
-                packet.getParticle(),
-                new Vec3(packet.getX(), packet.getY(), packet.getZ()),
-                new Vec3(packet.getXDist(), packet.getYDist(), packet.getZDist()),
-                packet.getCount(),
-                packet.getMaxSpeed()
+                packet.particle(),
+                new Vec3(packet.x(), packet.y(), packet.z()),
+                new Vec3(packet.xDist(), packet.yDist(), packet.zDist()),
+                packet.count()
         );
         if (!ParticleEvent.Companion.postParticleEvent(data)) ci.cancel();
         
