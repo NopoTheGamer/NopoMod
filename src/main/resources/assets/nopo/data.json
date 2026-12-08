@@ -13,8 +13,8 @@
   "devName": "meowgirlemily",
   "levelColours": [
     {
-      "lowLevel": 620,
-      "highLevel": 620,
+      "lowLevel": 626,
+      "highLevel": 626,
       "rainbow": true,
       "rainbowSpeed": 5
     },
