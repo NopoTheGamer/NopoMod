@@ -136,6 +136,9 @@ class Config {
     var drillGemstoneDisplayConfig = ModuleConfig()
 
     @Expose
+    var playerMobTypesConfig = ModuleConfig(false)
+
+    @Expose
     var debug = ModuleConfig(false)
 
 }
