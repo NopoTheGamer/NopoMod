@@ -8,7 +8,7 @@ import com.nopo.utils.Utils
 
 object InfernoFuelCalculator : BaseModule("inferno fuel", { !SkyHanniUtils.isSkyHanniLoaded }), CommandRegistration {
 
-    const val COAL_NEEDED = 640 + 7680 + 184320
+    const val COAL_NEEDED = 480 + 5760 + 138240
     const val SULPHUR_NEEDED = 40 + 480 + 11520
     const val CRUDE_GABAGOOL_NEEDED = 6912
 
@@ -20,7 +20,7 @@ object InfernoFuelCalculator : BaseModule("inferno fuel", { !SkyHanniUtils.isSky
 
                     val distillate = SkyHanniUtils.getAmountInSack("CRUDE_GABAGOOL_DISTILLATE")
                     val sulphuricCoal = SkyHanniUtils.getAmountInSack("SULPHURIC_COAL")
-                    val coal = SkyHanniUtils.getAmountInSack("ENCHANTED_COAL") * 160 + SkyHanniUtils.getAmountInSack("COAL") + (sulphuricCoal * 4 * 160)
+                    val coal = SkyHanniUtils.getAmountInSack("ENCHANTED_COAL") * 160 + SkyHanniUtils.getAmountInSack("COAL") + (sulphuricCoal * 3 * 160)
                     val sulphur = SkyHanniUtils.getAmountInSack("ENCHANTED_SULPHUR") * 160 + SkyHanniUtils.getAmountInSack("SULPHUR_ORE") + sulphuricCoal * 40
 
                     val craftableWithCoal = coal / COAL_NEEDED
