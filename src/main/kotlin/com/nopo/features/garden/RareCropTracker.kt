@@ -72,6 +72,8 @@ object RareCropTracker : FeatureModule("rareCropTracker", NopoMod.config.rareCro
                 "Epic"
             } else if (message.string.contains("§6$pet")) {
                 "Legendary"
+            } else if (message.string.contains("§f$pet")) {
+                "Common"
             } else {
                 "Unknown"
             }
