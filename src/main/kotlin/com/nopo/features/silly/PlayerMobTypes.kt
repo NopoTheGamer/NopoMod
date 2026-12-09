@@ -60,6 +60,7 @@ object PlayerMobTypes : FeatureModule("playerMobTypes", NopoMod.config.playerMob
                 while (type in usedTypes) {
                     type = (type + 1) % mobTypes.size
                 }
+                usedTypes.add(type)
                 val mobType = mobTypes[type]
                 append(Component.literal(mobType.first).withColor(mobType.second))
             }
