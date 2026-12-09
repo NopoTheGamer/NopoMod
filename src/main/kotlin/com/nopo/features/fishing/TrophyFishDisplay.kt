@@ -159,8 +159,8 @@ object TrophyFishDisplay : FeatureModule(
     }
 
     private fun getPity(name: String): Int {
-        if (name == "Exploding Frog") return 300
-        if (name == "Puddle Jumper") return 300
+        if (name == "Common Frog") return 600
+        if (name.contains("Frog") || name == "Bullfrog" || name == "Reality Hopper" || name == "Puddle Jumper") return 300
         return 600
     }
 
