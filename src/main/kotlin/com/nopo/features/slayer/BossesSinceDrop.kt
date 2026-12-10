@@ -53,13 +53,22 @@ object BossesSinceDrop : FeatureModule("killsSinceSlayerDrop", NopoMod.config.bo
      */
     private val dropRegex = Regex("(?:VERY RARE|RARE|INSANE|CRAZY RARE) DROP! \\((?<amount>\\d+x )?(?<item>[^)]+)\\)(?: .+)?")
 
-    // todo: FRAGS
     /*
     * WOMP WOMP! You just DELETED a Revenant Flesh x98!
     * WOMP WOMP! You just DELETED a Undead Catalyst!
     * JACKPOT! You just DOUBLED a Foul Flesh x3!
      */
     private val highClassRegex = Regex("(?<win>WOMP WOMP|JACKPOT)! You just (?:DELETED|DOUBLED) a (?<drop>.*?)( x\\d+)?!$")
+
+    /*
+    * RARE DROP! Revenant Fragment (2.25% Chance)
+    * RARE DROP! Sven Fragment (0.75% Chance)
+    * RARE DROP! Voidgloom Fragment (5% Chance)
+    * RARE DROP! Tarantula Fragment (10% Chance)
+    * RARE DROP! Inferno Fragment (3.5% Chance)
+     */
+    private val fragmentRegex = Regex("RARE DROP! (?<item>.* Fragment) \\([\\d.]+% Chance\\)")
+
     private var currentBoss: SlayerType? = null
     private var hasWorldChanged = false
     private var ticksUntilSend = -1
@@ -96,14 +105,14 @@ object BossesSinceDrop : FeatureModule("killsSinceSlayerDrop", NopoMod.config.bo
             return
         }
 
-        if (dropRegex.matches(string)) {
+        if (dropRegex.matches(string) || fragmentRegex.matches(string)) {
             var currentBoss = currentBoss
             if (IslandType.RIFT.isActive()) currentBoss = SlayerType.VAMPIRE
             if (currentBoss == null) {
                 Utils.debug("dropped $string but no current boss")
                 return
             }
-            val drop = dropRegex.matchEntire(string)?.groups["item"]?.value ?: return
+            val drop = dropRegex.matchEntire(string)?.groups["item"]?.value ?: fragmentRegex.matchEntire(string)?.groups["item"]?.value ?: return
             val bossData = getConfig().bossMap[currentBoss]
             if (hasWorldChanged && bossData?.drops[drop] == null) {
                 Utils.debug("dropped $string but world swap and boss hasn't dropped this")
@@ -133,6 +142,7 @@ object BossesSinceDrop : FeatureModule("killsSinceSlayerDrop", NopoMod.config.bo
                 }
                 queued[drop] = data
             }
+            return
         }
     }
 
