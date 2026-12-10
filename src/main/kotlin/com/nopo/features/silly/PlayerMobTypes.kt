@@ -1,6 +1,8 @@
 package com.nopo.features.silly
 
+import com.github.stivais.commodore.Commodore
 import com.nopo.NopoMod
+import com.nopo.events.CommandRegistration
 import com.nopo.events.EntityNameEvent
 import com.nopo.module.ConfigData
 import com.nopo.module.FeatureModule
@@ -15,7 +17,7 @@ import kotlin.random.Random
 object PlayerMobTypes : FeatureModule("playerMobTypes", NopoMod.config.playerMobTypesConfig, ConfigData(
     Component.literal("Player Mob Types"),
     Component.literal("Adds Mob Type icons before every players ign\nRandom based on ign")
-)), EntityNameEvent {
+)), EntityNameEvent, CommandRegistration {
 
     private val mobTypes = listOf(
         "\uE070" to ChatFormatting.GRAY,
@@ -53,7 +55,15 @@ object PlayerMobTypes : FeatureModule("playerMobTypes", NopoMod.config.playerMob
         if (!HypixelUtils.onSkyblock()) return null
 
         return Utils.componentBuilder {
-            val rand = Random(entity.name.string.hashCode())
+            append(getMobTypeComponent(entity.name.string))
+            append(" ")
+            append(original)
+        }
+    }
+
+    fun getMobTypeComponent(ign: String): Component {
+        return Utils.componentBuilder {
+            val rand = Random(ign.hashCode())
             val usedTypes = mutableListOf<Int>()
             for (i in 0 until rand.nextInt(1, 4)) {
                 var type = rand.nextInt(mobTypes.size)
@@ -64,10 +74,26 @@ object PlayerMobTypes : FeatureModule("playerMobTypes", NopoMod.config.playerMob
                 val mobType = mobTypes[type]
                 append(Component.literal(mobType.first).withColor(mobType.second))
             }
-            append(" ")
-            append(original)
         }
     }
 
-
+    override fun createCommand(): Commodore {
+        return Commodore("nopo") {
+            literal("mobType").executable {
+                runs { ign: String? ->
+                    if (ign == null) {
+                        Utils.sendMessageToPlayer("Put in an IGN to see their mob types!")
+                        return@runs
+                    }
+                    Utils.sendMessageToPlayer(
+                        Utils.componentBuilder {
+                            append(getMobTypeComponent(ign))
+                            append(" ")
+                            append(ign)
+                        }
+                    )
+                }
+            }
+        }
+    }
 }
