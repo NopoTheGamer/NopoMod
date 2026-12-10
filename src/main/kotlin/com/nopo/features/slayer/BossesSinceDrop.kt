@@ -8,16 +8,17 @@ import com.nopo.config.ModuleConfig
 import com.nopo.events.ChatEvent
 import com.nopo.events.CommandRegistration
 import com.nopo.events.ListCommandExtras
+import com.nopo.events.TickEvent
 import com.nopo.events.WorldChange
 import com.nopo.module.ConfigData
 import com.nopo.module.FeatureModule
-import com.nopo.utils.DelayedRuns
 import com.nopo.utils.HypixelUtils
 import com.nopo.utils.IslandType
 import com.nopo.utils.PartyApi
 import com.nopo.utils.Utils
 import com.nopo.utils.Utils.append
 import com.nopo.utils.Utils.appendEmoji
+import com.nopo.utils.Utils.appendWithColor
 import com.nopo.utils.Utils.cleanColor
 import com.nopo.utils.Utils.command
 import com.nopo.utils.Utils.componentBuilder
@@ -32,7 +33,7 @@ object BossesSinceDrop : FeatureModule("killsSinceSlayerDrop", NopoMod.config.bo
         componentBuilder {
             append("Tells you how many Slayer kills it took since last time you got that drop")
         }
-    )), ChatEvent, WorldChange, CommandRegistration, ListCommandExtras {
+    )), ChatEvent, WorldChange, CommandRegistration, ListCommandExtras, TickEvent {
 
     private fun getConfig() = config as BossesSinceDropConfig
 
@@ -51,8 +52,18 @@ object BossesSinceDrop : FeatureModule("killsSinceSlayerDrop", NopoMod.config.bo
     * VERY RARE DROP! (◆ Spirit Rune I) (+218%  Magic Find)
      */
     private val dropRegex = Regex("(?:VERY RARE|RARE|INSANE|CRAZY RARE) DROP! \\((?<amount>\\d+x )?(?<item>[^)]+)\\)(?: .+)?")
+
+    // todo: FRAGS
+    /*
+    * WOMP WOMP! You just DELETED a Revenant Flesh x98!
+    * WOMP WOMP! You just DELETED a Undead Catalyst!
+    * JACKPOT! You just DOUBLED a Foul Flesh x3!
+     */
+    private val highClassRegex = Regex("(?<win>WOMP WOMP|JACKPOT)! You just (?:DELETED|DOUBLED) a (?<drop>.*?)( x\\d+)?!$")
     private var currentBoss: SlayerType? = null
     private var hasWorldChanged = false
+    private var ticksUntilSend = -1
+    private var queued = mutableMapOf<String, DropData>()
 
     init {
         for (type in SlayerType.entries) {
@@ -86,35 +97,41 @@ object BossesSinceDrop : FeatureModule("killsSinceSlayerDrop", NopoMod.config.bo
         }
 
         if (dropRegex.matches(string)) {
-            DelayedRuns.schedule(20) {
-                var currentBoss = currentBoss
-                if (IslandType.RIFT.isActive()) currentBoss = SlayerType.VAMPIRE
-                if (currentBoss == null) {
-                    Utils.debug("dropped $string but no current boss")
-                    return@schedule
-                }
-                val drop = dropRegex.matchEntire(string)?.groups["item"]?.value ?: return@schedule
-                val bossData = getConfig().bossMap[currentBoss]
-                if (hasWorldChanged && bossData?.drops[drop] == null) {
-                    Utils.debug("dropped $string but world swap and boss hasn't dropped this")
-                    return@schedule
-                }
-                val currentKills = bossData?.kills ?: 0
-                val lastDropped = bossData?.drops[drop] ?: 0
-                bossData?.drops[drop] = currentKills
-                val dropComponent = Utils.matcherOrString(message, drop)
-                val sinceLast = currentKills - lastDropped
-                if (!config.enabled) return@schedule
-                val message = componentBuilder {
-                    append("Took $sinceLast boss")
-                    if (sinceLast != 1) append("es")
-                    append(" to drop ")
-                    append(dropComponent)
-                }
-                Utils.sendMessageToPlayer(message)
-                if (getConfig().sendToPartyChat) PartyApi.sendPartyMessage(message.string)
+            var currentBoss = currentBoss
+            if (IslandType.RIFT.isActive()) currentBoss = SlayerType.VAMPIRE
+            if (currentBoss == null) {
+                Utils.debug("dropped $string but no current boss")
+                return
+            }
+            val drop = dropRegex.matchEntire(string)?.groups["item"]?.value ?: return
+            val bossData = getConfig().bossMap[currentBoss]
+            if (hasWorldChanged && bossData?.drops[drop] == null) {
+                Utils.debug("dropped $string but world swap and boss hasn't dropped this")
+                return
+            }
+            val currentKills = bossData?.kills ?: 0
+            val lastDropped = bossData?.drops[drop] ?: 0
+            bossData?.drops[drop] = currentKills
+            val sinceLast = currentKills - lastDropped
+            ConfigManager.save()
 
-                ConfigManager.save()
+            queued[drop] = DropData(drop, message, sinceLast)
+            ticksUntilSend = 20
+            return
+        }
+
+        if (highClassRegex.matches(string)) {
+            val group = highClassRegex.matchEntire(string) ?: return
+            val win = group.groups["win"]?.value == "JACKPOT"
+            val drop = group.groups["drop"]?.value ?: return
+            if (queued.contains(drop)) {
+                val data = queued[drop] ?: return
+                if (win) {
+                    data.highClass = HighClass.DOUBLE
+                } else {
+                    data.highClass = HighClass.NOTHING
+                }
+                queued[drop] = data
             }
         }
     }
@@ -226,6 +243,41 @@ object BossesSinceDrop : FeatureModule("killsSinceSlayerDrop", NopoMod.config.bo
             }
         }
     }
+
+    override fun onTick(totalTicks: Int) {
+        ticksUntilSend--
+
+        if (ticksUntilSend > 0) return
+        if (queued.isEmpty()) return
+        if (!config.enabled) return
+
+        var partyChatMessage = ""
+        for ((drop, data) in queued) {
+            val dropComponent = Utils.matcherOrString(data.wholeMessage, drop)
+            val message = componentBuilder {
+                append("Took ${data.sinceLast} boss")
+                if (data.sinceLast != 1) append("es")
+                append(" to drop ")
+                append(dropComponent)
+                if (data.highClass == HighClass.NOTHING) {
+                    appendWithColor(" ANDDDDDD", ChatFormatting.RED)
+                    append(" it's gone!")
+                }
+                if (data.highClass == HighClass.DOUBLE) {
+                    appendWithColor(" LUCKILY", ChatFormatting.GREEN)
+                    append(" it got doubled!")
+                }
+            }
+            Utils.sendMessageToPlayer(message)
+            if (partyChatMessage.isEmpty()) partyChatMessage = message.string
+            else {
+                val newMessage = "$partyChatMessage | ${message.string}"
+                if (newMessage.length < 252) partyChatMessage = newMessage
+            }
+        }
+        if (getConfig().sendToPartyChat) PartyApi.sendPartyMessage(partyChatMessage)
+        queued.clear()
+    }
 }
 
 class BossesSinceDropConfig : ModuleConfig() {
@@ -255,3 +307,16 @@ enum class SlayerType(val display: String) {
     BLAZE("Blaze"),
     GUARDIAN("Guardian"),
 }
+
+enum class HighClass {
+    NONE,
+    DOUBLE,
+    NOTHING,
+}
+
+data class DropData(
+    val item: String,
+    val wholeMessage: Component,
+    val sinceLast: Int,
+    var highClass: HighClass = HighClass.NONE
+)
