@@ -690,4 +690,19 @@ object Utils {
         if (split.size < 2) return null
         return split[1].trim()
     }
+
+    fun <T> combineMap(first: Map<T, Int>, second: Map<T, Int>): MutableMap<T, Int> {
+        val result = mutableMapOf<T, Int>()
+
+        first.forEach { (key, i) ->
+            if (second.contains(key)) result[key] = i + second[key]!!
+            else result[key] = i
+        }
+
+        second.forEach { (key, i) ->
+            if (!result.contains(key)) result[key] = i
+        }
+
+        return result
+    }
 }
