@@ -7,6 +7,7 @@ import com.nopo.config.ConfigManager
 import com.nopo.events.ChatEvent
 import com.nopo.events.CommandRegistration
 import com.nopo.events.ListCommandExtras
+import com.nopo.events.TickEvent
 import com.nopo.module.ConfigData
 import com.nopo.module.FeatureModule
 import com.nopo.utils.DelayedRuns
@@ -32,7 +33,7 @@ object RareCropTracker : FeatureModule("rareCropTracker", NopoMod.config.rareCro
         componentBuilder {
             append("Tells you how long it took to drop that Rare Crop")
         }
-    )), ChatEvent, ListCommandExtras, CommandRegistration {
+    )), ChatEvent, ListCommandExtras, CommandRegistration, TickEvent {
 
     private fun getConfig() = NopoMod.rareCropConfig.cropConfig
 
@@ -52,6 +53,9 @@ object RareCropTracker : FeatureModule("rareCropTracker", NopoMod.config.rareCro
     private val ratRegex = Regex("RAT! You dropped an additional (?<crop>.*)!")
 
     private const val CROP_FEVER = "WOAH! You caught a case of the CROP FEVER for 60 seconds!"
+
+    private var ticksUntilSend = -1
+    private var queued = mutableMapOf<String, DropData>()
 
     override fun onChat(message: Component, actionBar: Boolean) {
         if (actionBar) return
@@ -114,17 +118,7 @@ object RareCropTracker : FeatureModule("rareCropTracker", NopoMod.config.rareCro
             val lastDrop = getConfig().dropTimes[drop]?.maxOrNull() ?: currentTime
             getConfig().dropTimes[drop]!!.add(currentTime)
             if (lastDrop != currentTime) {
-                val timeSince = (currentTime - lastDrop).milliseconds
-                val message = componentBuilder {
-                    append("Took ")
-                    append(timeSince.format())
-                    append(" to drop ")
-                    append(Utils.matcherOrString(message, drop))
-                }
-                DelayedRuns.schedule(5) {
-                    Utils.sendMessageToPlayer(message)
-                    if (getConfig().sendToPartyChat) PartyApi.sendPartyMessage(message.string)
-                }
+                queued[drop] = DropData(drop, message, lastDrop)
             }
         }
         ConfigManager.saveRareCrops()
@@ -236,6 +230,34 @@ object RareCropTracker : FeatureModule("rareCropTracker", NopoMod.config.rareCro
         }
     }
 
+    override fun onTick(totalTicks: Int) {
+        ticksUntilSend--
+
+        if (ticksUntilSend > 0) return
+        if (queued.isEmpty()) return
+        if (!config.enabled) return
+
+        var partyChatMessage = ""
+        for ((drop, data) in queued) {
+            val dropComponent = Utils.matcherOrString(data.wholeMessage, drop)
+            val currentTime = System.currentTimeMillis()
+            val timeSince = (currentTime - data.lastDrop).milliseconds
+            val message = componentBuilder {
+                append("Took ")
+                append(timeSince.format())
+                append(" to drop ")
+                append(Utils.matcherOrString(dropComponent, drop))
+            }
+            Utils.sendMessageToPlayer(message)
+            if (partyChatMessage.isEmpty()) partyChatMessage = message.string
+            else {
+                val newMessage = "$partyChatMessage | ${message.string}"
+                if (newMessage.length < 252) partyChatMessage = newMessage
+            }
+        }
+        if (getConfig().sendToPartyChat) PartyApi.sendPartyMessage(partyChatMessage)
+        queued.clear()
+    }
 
 }
 
@@ -249,3 +271,9 @@ class RareCropConfig {
     @Expose
     var partyCommands = true
 }
+
+private data class DropData(
+    val item: String,
+    val wholeMessage: Component,
+    val lastDrop: Long,
+)

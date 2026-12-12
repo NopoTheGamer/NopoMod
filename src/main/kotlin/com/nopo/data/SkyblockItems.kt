@@ -2,7 +2,6 @@ package com.nopo.data
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
-import com.nopo.utils.ItemManager
 import com.nopo.utils.Rarity
 
 data class SkyblockItems(
@@ -15,11 +14,7 @@ data class SkyblockItem(
     @Expose @SerializedName("tier") val rarity: Rarity?,
     @Expose @SerializedName("npc_sell_price") val npcSellPrice: Double?,
     @Expose val id: String?
-) {
-    fun getLowBin(): Double? {
-        return ItemManager.ahPriceById(id)
-    }
-}
+)
 
 data class BazaarItems(
     @Expose

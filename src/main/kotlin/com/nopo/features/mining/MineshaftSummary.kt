@@ -3,6 +3,7 @@ package com.nopo.features.mining
 import com.github.stivais.commodore.Commodore
 import com.google.gson.annotations.Expose
 import com.nopo.NopoMod
+import com.nopo.config.ModuleConfig
 import com.nopo.events.ChatEvent
 import com.nopo.events.CommandRegistration
 import com.nopo.events.IslandChange
@@ -13,6 +14,8 @@ import com.nopo.utils.DelayedRuns
 import com.nopo.utils.HypixelUtils
 import com.nopo.utils.IslandType
 import com.nopo.utils.ItemManager
+import com.nopo.utils.ItemManager.getPrice
+import com.nopo.utils.PriceSource
 import com.nopo.utils.Rarity.Companion.getColourStyle
 import com.nopo.utils.TabWidget
 import com.nopo.utils.Utils
@@ -49,6 +52,8 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
     private var debug = false
 
     private fun inMineshaft() = HypixelUtils.currentIsland == IslandType.MINESHAFT || debug
+
+    private fun getConfig() = config as MineshaftConfig
 
     override fun onChat(message: Component, actionBar: Boolean) {
         if (!config.enabled) return
@@ -144,6 +149,7 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
         finalMessage.append(summaryMessage)
         hoverText.append(summaryMessage)
         val rngSet = mutableSetOf<String>()
+        val source = if (getConfig().npcPriceOnly) listOf(PriceSource.NPC) else listOf(PriceSource.AH_BZ, PriceSource.NPC)
         val sortedMap = items.toList().sortedBy { (name, amount) ->
             val corpseDrop = NopoMod.data?.corpseDrops?.firstOrNull { it.name == name }
             val item = ItemManager.getByName(name)
@@ -151,14 +157,14 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
                 rngSet.add(name)
                 -100_000_000
             } else if (item != null) {
-                -(amount * (item.npcSellPrice ?: 1.0)).toInt()
+                -(amount * (item.getPrice(source))).toInt()
             } else -amount
         }.toMap()
         var profit = 0
         var amountToDisplay = 5 + rngSet.size
         for ((name, amount) in sortedMap) {
             val item = ItemManager.getByName(name)
-            val price = (amount * (item?.npcSellPrice ?: 0.0)).toInt()
+            val price = (amount * (item?.getPrice(source) ?: 0.0)).toInt()
             profit += price
             amountToDisplay--
             val message = Component.empty()
@@ -255,3 +261,8 @@ data class CorpseDrops(
     @Expose val name: String?,
     @Expose val rng: Boolean?,
 )
+
+class MineshaftConfig : ModuleConfig() {
+    @Expose
+    var npcPriceOnly: Boolean = true
+}
