@@ -312,13 +312,13 @@ enum class SlayerType(val display: String) {
     GUARDIAN("Guardian"),
 }
 
-enum class HighClass {
+private enum class HighClass {
     NONE,
     DOUBLE,
     NOTHING,
 }
 
-data class DropData(
+private data class DropData(
     val item: String,
     val wholeMessage: Component,
     val sinceLast: Int,
