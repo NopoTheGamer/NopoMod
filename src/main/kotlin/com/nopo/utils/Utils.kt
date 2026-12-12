@@ -634,7 +634,7 @@ object Utils {
     fun Component.clearObfuscated(): Component {
         val new = Component.empty()
         this.visit({ style: Style, string: String ->
-            new.append(string).withStyle(style.withObfuscated(false))
+            new.append(Component.literal(string).withStyle(style.withObfuscated(false)))
             Optional.empty()
         }, Style.EMPTY)
         return new
@@ -689,5 +689,39 @@ object Utils {
         val split = string.split(command)
         if (split.size < 2) return null
         return split[1].trim()
+    }
+
+    fun <T> combineMap(first: Map<T, Int>, second: Map<T, Int>): MutableMap<T, Int> {
+        val result = mutableMapOf<T, Int>()
+
+        first.forEach { (key, i) ->
+            if (second.contains(key)) result[key] = i + second[key]!!
+            else result[key] = i
+        }
+
+        second.forEach { (key, i) ->
+            if (!result.contains(key)) result[key] = i
+        }
+
+        return result
+    }
+
+    fun Component.split(char: Char): List<Component> {
+        val new = mutableListOf<Component>()
+        var current = Component.empty()
+        this.visit({ style: Style, string: String ->
+            if (string.contains(char)) {
+                val split = string.split(char)
+                current.append(Component.literal(split.first()).withStyle(style))
+                for (s in split.drop(1)) {
+                    new.add(current)
+                    current = Component.empty()
+                    current.append(Component.literal(s).withStyle(style))
+                }
+            } else current.append(Component.literal(string).withStyle(style))
+            Optional.empty()
+        }, Style.EMPTY)
+        new.add(current)
+        return new
     }
 }

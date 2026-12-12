@@ -60,7 +60,7 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
         if (!string.startsWith("[Sacks] ")) return
         val addedItems = getItemsFromMessage(message, true)
         val removedItems = getItemsFromMessage(message, false)
-        gainedItems = combine(gainedItems, combine(addedItems, removedItems))
+        gainedItems = Utils.combineMap(gainedItems, Utils.combineMap(addedItems, removedItems))
     }
 
     override fun onTick(totalTicks: Int) {
@@ -75,8 +75,8 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
         }
     }
 
-    var inCorpse = false
-    fun corpse(message: String) {
+    private var inCorpse = false
+    private fun corpse(message: String) {
         if (message == "REWARDS") {
             inCorpse = true
             return
@@ -90,12 +90,12 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
             val item = match.groups["item"]?.value ?: return
             if (NopoMod.data?.corpseDrops?.firstOrNull { it.name == item } != null) {
                 val amount = match.groups["amount"]?.value?.replace(" x", "")?.formatInt() ?: 1
-                gainedItems = combine(gainedItems, mapOf(item to amount))
+                gainedItems = Utils.combineMap(gainedItems, mapOf(item to amount))
             }
         }
     }
 
-    fun getItemsFromMessage(message: Component, added: Boolean): Map<String, Int> {
+    private fun getItemsFromMessage(message: Component, added: Boolean): Map<String, Int> {
         for (component in message.siblings) {
             component.hover?.let {
                 val map = mutableMapOf<String, Int>()
@@ -118,7 +118,7 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
         return emptyMap()
     }
 
-    fun cleanSackMessage(string: String): String {
+    private fun cleanSackMessage(string: String): String {
         return cleanRegex.replace(string, "").trim()
             .replace("Added items:\n", "")
             .replace("Removed items:\n", "")
@@ -135,7 +135,7 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
         if (newIsland == IslandType.MINESHAFT) entryTime = System.currentTimeMillis()
     }
 
-    fun printSummary(items: MutableMap<String, Int>) {
+    private fun printSummary(items: MutableMap<String, Int>) {
         val finalMessage = Component.empty()
         val hoverText = Component.empty()
         val summaryMessage = componentBuilder {
@@ -223,21 +223,6 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
                 }
             )
         }
-    }
-
-    fun combine(first: Map<String, Int>, second: Map<String, Int>): MutableMap<String, Int> {
-        val result = mutableMapOf<String, Int>()
-
-        first.forEach { (key, i) ->
-            if (second.contains(key)) result[key] = i + second[key]!!
-            else result[key] = i
-        }
-
-        second.forEach { (key, i) ->
-            if (!result.contains(key)) result[key] = i
-        }
-
-        return result
     }
 
     override fun createCommand(): Commodore? {
