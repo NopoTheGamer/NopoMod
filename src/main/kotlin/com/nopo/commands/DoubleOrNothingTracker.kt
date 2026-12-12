@@ -10,14 +10,17 @@ import com.nopo.events.CommandRegistration
 import com.nopo.events.GuiRendering
 import com.nopo.events.ListCommandExtras
 import com.nopo.events.SkyblockFirstJoin
+import com.nopo.module.ConfigData
 import com.nopo.module.FeatureModule
 import com.nopo.utils.HypixelUtils
 import com.nopo.utils.ItemManager
+import com.nopo.utils.PriceSource
 import com.nopo.utils.Utils
 import com.nopo.utils.Utils.addSeparators
 import com.nopo.utils.Utils.append
 import com.nopo.utils.Utils.appendEmoji
 import com.nopo.utils.Utils.appendWithColor
+import com.nopo.utils.Utils.command
 import com.nopo.utils.Utils.hover
 import com.nopo.utils.Utils.split
 import com.nopo.utils.Utils.suggest
@@ -28,11 +31,17 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 import kotlin.math.abs
 
-object DoubleOrNothingTracker : FeatureModule("doubleOrNothing", NopoMod.config.doubleOrNothingConfig), CommandRegistration, ChatEvent, GuiRendering, SkyblockFirstJoin, ListCommandExtras {
+object DoubleOrNothingTracker : FeatureModule("doubleOrNothing", NopoMod.config.doubleOrNothingConfig,
+    ConfigData(Component.literal("Double Or Nothing Tracker"),
+        Utils.componentBuilder {
+            append("Tracks profit from the High Class Archfiend Helmet\nYou can use /nopo doubleOrNothingTracker without having the display enabled")
+        }
+    )
+), CommandRegistration, ChatEvent, GuiRendering, SkyblockFirstJoin, ListCommandExtras {
 
-    fun getConfig() = config as DoubleOrNothingMainConfig
+    private fun getConfig() = config as DoubleOrNothingMainConfig
 
-    val savedDrops get() = NopoMod.DONDataConfig.drops
+    private val savedDrops get() = NopoMod.DONDataConfig.drops
 
     /*
     * WOMP WOMP! You just DELETED a Revenant Flesh x98!
@@ -41,7 +50,7 @@ object DoubleOrNothingTracker : FeatureModule("doubleOrNothing", NopoMod.config.
      */
     val highClassRegex = Regex("(?<win>WOMP WOMP|JACKPOT)! You just (?:DELETED|DOUBLED) a (?<drop>.*?)(?: x(?<amount>\\d+))?!$")
 
-    var cachedComponent: Component? = null
+    private var cachedComponent: Component? = null
 
     override fun createCommand(): Commodore {
         return Commodore("nopo") {
@@ -59,6 +68,17 @@ object DoubleOrNothingTracker : FeatureModule("doubleOrNothing", NopoMod.config.
                             getConfig().amountToShow = amount
                             Utils.sendMessageToPlayer("Set amount of items to show to $amount")
                             makeComponent(amount)
+                        }
+                    }
+                    "toggleNPCPrices" {
+                        runs {
+                            getConfig().npcPriceOnly = !getConfig().npcPriceOnly
+                            if (getConfig().npcPriceOnly) {
+                                Utils.sendMessageToPlayer("Double Or Nothing Tracker is now only using NPC prices")
+                            } else {
+                                Utils.sendMessageToPlayer("Double Or Nothing Tracker is now using AH and BZ prices")
+                            }
+                            makeComponent(getConfig().amountToShow)
                         }
                     }
                 }
@@ -151,6 +171,9 @@ object DoubleOrNothingTracker : FeatureModule("doubleOrNothing", NopoMod.config.
     override fun render(context: GuiGraphicsExtractor) {
         if (!HypixelUtils.onSkyblock()) return
         if (!getConfig().enabled) return
+        val helmet = Minecraft.getInstance().player?.inventory?.getSlot(39)?.get() ?: return
+        val itemId = Utils.getItemId(helmet)
+        if (itemId != "HIGH_CLASS_ARCHFIEND_HELMET") return
         getConfig().pos.render(context) {
             doRender(context)
         }
@@ -182,34 +205,49 @@ object DoubleOrNothingTracker : FeatureModule("doubleOrNothing", NopoMod.config.
                 append("]")
                 withColor(ChatFormatting.YELLOW)
             }
+            append(" ")
+            append {
+                append("[")
+                append(Utils.createItem("iron_chestplate")) {
+                    withColor(ChatFormatting.WHITE)
+                }
+                command = "/nopo feature $moduleName toggleNPCPrices"
+                hover = Component.literal("Click to toggle using only NPC prices")
+                append("]")
+                if (getConfig().npcPriceOnly) withColor(ChatFormatting.GREEN)
+                else withColor(ChatFormatting.RED)
+            }
+        }
+    }
+
+    data class DropData(
+        @Expose
+        var name: String?,
+        @Expose
+        var component: Component?,
+        @Expose
+        var wins: Int?,
+        @Expose
+        var loses: Int?,
+        @Expose
+        var amount: Int?,
+    ) {
+        fun getPrice(): Double {
+            val source = if (getConfig().npcPriceOnly) listOf(PriceSource.NPC) else listOf(PriceSource.AH_BZ, PriceSource.NPC)
+            return ItemManager.getPriceByName(name, source) * (amount ?: 0)
         }
     }
 
 }
 
-data class DropData(
-    @Expose
-    var name: String?,
-    @Expose
-    var component: Component?,
-    @Expose
-    var wins: Int?,
-    @Expose
-    var loses: Int?,
-    @Expose
-    var amount: Int?,
-) {
-    fun getPrice(): Double {
-        return ItemManager.getPriceByName(name) * (amount ?: 0)
-    }
-}
-
 class DoubleOrNothingConfig {
     @Expose
-    var drops: MutableList<DropData> = mutableListOf()
+    var drops: MutableList<DoubleOrNothingTracker.DropData> = mutableListOf()
 }
 
 class DoubleOrNothingMainConfig(x: Int = 100, y: Int = 100, scale: Float = 1f, default: Boolean = true) : PositionConfig(x, y, scale, default) {
     @Expose
     var amountToShow: Int = 10
+    @Expose
+    var npcPriceOnly: Boolean = false
 }
