@@ -15,6 +15,8 @@ import com.nopo.categories.RealDevUnlock
 import com.nopo.categories.RiftCategory
 import com.nopo.commands.ConfigSearchCommand
 import com.nopo.commands.DiscordCommand
+import com.nopo.commands.DoubleOrNothingConfig
+import com.nopo.commands.DoubleOrNothingTracker
 import com.nopo.commands.EmojiCommand
 import com.nopo.commands.InfernoFuelCalculator
 import com.nopo.commands.ListConfigCommand
@@ -93,6 +95,7 @@ object NopoMod : ModInitializer {
     lateinit var config: Config
     lateinit var rareCropConfig: RareCropConfigHolder
     lateinit var wardrobeDataConfig: Map<String, List<WardrobeData>>
+    lateinit var DONDataConfig: DoubleOrNothingConfig
     var modules: List<BaseModule> = emptyList()
         private set
     private const val DATA_JSON = "https://raw.githubusercontent.com/NopoTheGamer/NopoMod/refs/heads/master/src/main/resources/assets/nopo/data.json"
@@ -112,12 +115,16 @@ object NopoMod : ModInitializer {
         config = ConfigManager.init()
         rareCropConfig = ConfigManager.initRareCrops()
         wardrobeDataConfig = ConfigManager.initWardrobeKeybinds()
+        DONDataConfig = ConfigManager.initDONConfig()
         ConfigManager.save()
         ConfigManager.saveRareCrops()
+        ConfigManager.saveDON()
 
         coroutineScope.launch {
             downloadDataJson(true)
             ItemManager.downloadItemsJson()
+            ItemManager.downloadLBin()
+            ItemManager.downloadBazaarJson()
         }
 
         modules = listOf(
@@ -168,6 +175,7 @@ object NopoMod : ModInitializer {
             AutoPerspective,
             SkyHanniTrackerTitleTotemItem,
             RaffleQuests,
+            DoubleOrNothingTracker,
 
             DevCategory,
             DevUnlock,

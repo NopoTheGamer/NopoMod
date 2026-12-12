@@ -3,6 +3,7 @@ package com.nopo.features.slayer
 import com.github.stivais.commodore.Commodore
 import com.google.gson.annotations.Expose
 import com.nopo.NopoMod
+import com.nopo.commands.DoubleOrNothingTracker.highClassRegex
 import com.nopo.config.ConfigManager
 import com.nopo.config.ModuleConfig
 import com.nopo.events.ChatEvent
@@ -52,13 +53,6 @@ object BossesSinceDrop : FeatureModule("killsSinceSlayerDrop", NopoMod.config.bo
     * VERY RARE DROP! (◆ Spirit Rune I) (+218%  Magic Find)
      */
     private val dropRegex = Regex("(?:VERY RARE|RARE|INSANE|CRAZY RARE) DROP! \\((?<amount>\\d+x )?(?<item>[^)]+)\\)(?: .+)?")
-
-    /*
-    * WOMP WOMP! You just DELETED a Revenant Flesh x98!
-    * WOMP WOMP! You just DELETED a Undead Catalyst!
-    * JACKPOT! You just DOUBLED a Foul Flesh x3!
-     */
-    private val highClassRegex = Regex("(?<win>WOMP WOMP|JACKPOT)! You just (?:DELETED|DOUBLED) a (?<drop>.*?)( x\\d+)?!$")
 
     /*
     * RARE DROP! Revenant Fragment (2.25% Chance)

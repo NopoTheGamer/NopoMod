@@ -1,6 +1,7 @@
 package com.nopo.config
 
 import com.google.gson.annotations.Expose
+import com.nopo.commands.DoubleOrNothingMainConfig
 import com.nopo.commands.TaskConfig
 import com.nopo.features.FastAOTVConfig
 import com.nopo.features.PerspectiveConfig
@@ -137,6 +138,9 @@ class Config {
 
     @Expose
     var playerMobTypesConfig = ModuleConfig(false)
+
+    @Expose
+    var doubleOrNothingConfig = DoubleOrNothingMainConfig(100, 100, 0.8f, false)
 
     @Expose
     var debug = ModuleConfig(false)

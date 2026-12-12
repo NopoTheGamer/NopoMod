@@ -634,7 +634,7 @@ object Utils {
     fun Component.clearObfuscated(): Component {
         val new = Component.empty()
         this.visit({ style: Style, string: String ->
-            new.append(string).withStyle(style.withObfuscated(false))
+            new.append(Component.literal(string).withStyle(style.withObfuscated(false)))
             Optional.empty()
         }, Style.EMPTY)
         return new
@@ -704,5 +704,24 @@ object Utils {
         }
 
         return result
+    }
+
+    fun Component.split(char: Char): List<Component> {
+        val new = mutableListOf<Component>()
+        var current = Component.empty()
+        this.visit({ style: Style, string: String ->
+            if (string.contains(char)) {
+                val split = string.split(char)
+                current.append(Component.literal(split.first()).withStyle(style))
+                for (s in split.drop(1)) {
+                    new.add(current)
+                    current = Component.empty()
+                    current.append(Component.literal(s).withStyle(style))
+                }
+            } else current.append(Component.literal(string).withStyle(style))
+            Optional.empty()
+        }, Style.EMPTY)
+        new.add(current)
+        return new
     }
 }
