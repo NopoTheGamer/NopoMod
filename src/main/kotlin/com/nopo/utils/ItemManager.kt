@@ -124,6 +124,10 @@ object ItemManager {
     fun getPriceByName(name: String?, source: List<PriceSource> = listOf(PriceSource.AH_BZ, PriceSource.NPC)): Double {
         return getPriceById(getByName(name)?.id, source)
     }
+
+    fun SkyblockItem.getPrice(source: List<PriceSource> = listOf(PriceSource.AH_BZ, PriceSource.NPC)): Double {
+        return getPriceById(this.id, source)
+    }
 }
 
 enum class PriceSource {

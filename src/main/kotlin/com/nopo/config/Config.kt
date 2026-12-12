@@ -10,6 +10,7 @@ import com.nopo.features.chat.LevelColourConfig
 import com.nopo.features.combat.CocoonConfig
 import com.nopo.features.garden.AshwreathConfig
 import com.nopo.features.inventory.EquipmentDisplayConfig
+import com.nopo.features.mining.MineshaftConfig
 import com.nopo.features.pets.PetConfig
 import com.nopo.features.silly.ParrotConfig
 import com.nopo.features.silly.RavenousConfig
@@ -131,7 +132,7 @@ class Config {
     var itemPartyCommandConfig = ModuleConfig()
 
     @Expose
-    var mineshaftSummaryConfig = ModuleConfig()
+    var mineshaftSummaryConfig = MineshaftConfig()
 
     @Expose
     var drillGemstoneDisplayConfig = ModuleConfig()
