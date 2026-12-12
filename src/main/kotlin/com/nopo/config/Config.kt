@@ -141,7 +141,7 @@ class Config {
     var playerMobTypesConfig = ModuleConfig(false)
 
     @Expose
-    var doubleOrNothingConfig = DoubleOrNothingMainConfig(100, 100, 0.8f, false)
+    var doubleOrNothingConfig = DoubleOrNothingMainConfig(100, 100, 0.8f, true)
 
     @Expose
     var debug = ModuleConfig(false)

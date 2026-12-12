@@ -245,7 +245,7 @@ class DoubleOrNothingConfig {
     var drops: MutableList<DoubleOrNothingTracker.DropData> = mutableListOf()
 }
 
-class DoubleOrNothingMainConfig(x: Int = 100, y: Int = 100, scale: Float = 1f, default: Boolean = true) : PositionConfig(x, y, scale, default) {
+class DoubleOrNothingMainConfig(x: Int, y: Int, scale: Float, default: Boolean) : PositionConfig(x, y, scale, default) {
     @Expose
     var amountToShow: Int = 10
     @Expose
