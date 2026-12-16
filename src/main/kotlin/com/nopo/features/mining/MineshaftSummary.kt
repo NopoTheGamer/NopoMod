@@ -7,6 +7,7 @@ import com.nopo.config.ModuleConfig
 import com.nopo.events.ChatEvent
 import com.nopo.events.CommandRegistration
 import com.nopo.events.IslandChange
+import com.nopo.events.ListCommandExtras
 import com.nopo.events.TickEvent
 import com.nopo.module.ConfigData
 import com.nopo.module.FeatureModule
@@ -22,10 +23,12 @@ import com.nopo.utils.Utils
 import com.nopo.utils.Utils.addSeparators
 import com.nopo.utils.Utils.append
 import com.nopo.utils.Utils.appendWithColor
+import com.nopo.utils.Utils.command
 import com.nopo.utils.Utils.componentBuilder
 import com.nopo.utils.Utils.format
 import com.nopo.utils.Utils.formatInt
 import com.nopo.utils.Utils.hover
+import com.nopo.utils.Utils.withColor
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import kotlin.time.Duration.Companion.milliseconds
@@ -37,7 +40,7 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
             append("Sends a message with your total profit when you leave a mineshaft\nNPC prices only")
         }
     )
-    ), ChatEvent, IslandChange, CommandRegistration, TickEvent {
+    ), ChatEvent, IslandChange, CommandRegistration, TickEvent, ListCommandExtras {
 
     private val sackItemRegex = Regex("\\s+(?<amount>[+-]?[\\d,]+)\\s+(?<item>[a-zA-Z0-9 ]+) \\([a-zA-Z0-9 ]+ Sack\\)")
     private val corpseLootRegex = Regex("(?<item>[a-zA-Z0-9 ]+?)(?<amount> x[\\d,]+?)?$")
@@ -250,7 +253,34 @@ object MineshaftSummary : FeatureModule("mineshaftSummary", NopoMod.config.mines
                             debug = !debug
                         }
                     }
+                    "toggleNPCPrices" {
+                        runs {
+                            getConfig().npcPriceOnly = !getConfig().npcPriceOnly
+                            if (getConfig().npcPriceOnly) {
+                                Utils.sendMessageToPlayer("Mineshaft Summary is now only using NPC prices")
+                            } else {
+                                Utils.sendMessageToPlayer("Mineshaft Summary is now using AH and BZ prices")
+                            }
+                        }
+                    }
                 }
+            }
+        }
+    }
+
+    override fun addListCommandData(): Component {
+        return componentBuilder {
+            append(" ")
+            append {
+                append("[")
+                append(Utils.createItem("iron_chestplate")) {
+                    withColor(ChatFormatting.WHITE)
+                }
+                command = "/nopo feature $moduleName toggleNPCPrices"
+                hover = Component.literal("Click to toggle using only NPC prices")
+                append("]")
+                if (getConfig().npcPriceOnly) withColor(ChatFormatting.GREEN)
+                else withColor(ChatFormatting.RED)
             }
         }
     }
