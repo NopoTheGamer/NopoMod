@@ -356,6 +356,14 @@
       "name": "TheBusinessPanda",
       "uuid": "9d624e30-244a-4b6c-b39e-dd6d62c9041c",
       "leftParrot": "GREEN"
+    },
+    {
+      "name": "caroleone",
+      "uuid": "82c9eed4-1d61-4d53-98f8-cb525dcd532f",
+      "rightParrot": "BLUE",
+      "emojis": [
+        "pleading_face"
+      ]
     }
   ]
 }
