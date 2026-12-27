@@ -317,6 +317,7 @@
     {
       "name": "Toxilian",
       "uuid": "4ff8a477-a0aa-42e3-a7e1-0e9f2514f2c0",
+      "rightParrot": "GRAY",
       "emojis": [
         "glubglub"
       ]
